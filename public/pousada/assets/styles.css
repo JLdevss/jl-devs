@@ -648,3 +648,7 @@ svg { flex: none; }
     transition-duration: .01ms !important;
   }
 }
+
+/* Marcações de campo editável (etiquetas "Trocar", selo de pendências e botão de mostrar) ficam sempre ocultas
+   no site publicado. A contagem de pendências e o noindex automático continuam funcionando por baixo. */
+mark.pend, .previa, .demo-alterna, .alternar-campos, .campos-contagem, .marca-campo { display: none !important; }

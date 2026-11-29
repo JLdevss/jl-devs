@@ -737,7 +737,7 @@ function iniciarLb() {
 function metaSet(sel, attr, val) { const m = $(sel); if (m && val) m.setAttribute(attr, val); }
 function seo() {
   const s = C.seo, titulo = fill(s.titulo), desc = fill(s.descricao);
-  document.title = titulo;
+  document.title = limpo(titulo);
   metaSet('meta[name="description"]', 'content', desc);
   metaSet('meta[property="og:title"]', 'content', titulo);
   metaSet('meta[property="og:description"]', 'content', desc);
