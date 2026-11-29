@@ -1,0 +1,467 @@
+/* Seções do meio (faixa de fatos, tratamentos, avaliação, sobre, profissionais, galeria, relatos, dúvidas,
+   onde estamos e o fecho com a consulta rápida). Carregado depois de styles.css.
+   Direção "Ritual mineral": grade de 12 colunas, fios de 1px em pedra, planos de travertino claro,
+   raio de 2px em tudo, sem ícone decorativo e sem animação de entrada. As cores vêm dos tokens de
+   styles.css (aplicarTema() recalcula a partir de CONFIG.cores). */
+
+#conteudo { --linha-forte: color-mix(in srgb, var(--pedra) 78%, transparent); }
+
+.trat-lista, .trilho, .profs, .relatos { margin: 0; padding: 0; list-style: none; }
+figure { margin: 0; }
+
+/* ---------- Cabeçalho de seção e planos ---------- */
+.sec-head { margin-block-end: clamp(2.5rem, 5vw, 4rem); }
+.cab-dupla { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--coluna); row-gap: 1.1rem; align-items: end; }
+.cab-dupla h2 { grid-column: 1 / span 7; }
+.sec-head.cab-dupla .lead { grid-column: 9 / -1; margin: 0; padding-block-end: .4rem; max-inline-size: 40ch; }
+
+.sec--plano { background: var(--travertino-claro); }
+/* Duas seções seguidas do mesmo fundo: um fio na largura do conteúdo, com respiro menor que o de uma seção. */
+.sec--nevoa + .sec--nevoa, .sec--plano + .sec--plano { padding-block-start: 0; }
+.sec--nevoa:has(+ .sec--nevoa), .sec--plano:has(+ .sec--plano) { padding-block-end: calc(var(--espaco) * .72); }
+.sec--nevoa + .sec--nevoa > .container::before,
+.sec--plano + .sec--plano > .container::before {
+  content: "";
+  display: block;
+  block-size: 1px;
+  margin-block-end: calc(var(--espaco) * .72);
+  background: var(--linha);
+}
+
+/* Fotos: plano de travertino enquanto carregam, raio de 2px, recorte por object-fit. */
+.trat-foto, .sobre-foto, .prof-foto, .gal-item { position: relative; overflow: hidden; background: var(--secundaria); border-radius: var(--raio); }
+.trat-foto img, .sobre-foto img, .prof-foto img, .gal-item img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+
+/* ---------- Faixa de fatos ---------- */
+/* As colunas usam o vão da grade de 12 (--fatos vem de app.js): as bordas caem nas linhas da grade e o fio
+   vertical fica no meio do vão. */
+.fatos { border-block-end: 1px solid var(--linha); }
+.fatos-in { display: grid; grid-template-columns: repeat(var(--fatos, 4), minmax(0, 1fr)); column-gap: var(--coluna); margin: 0; padding-block: 1.5rem 1.625rem; }
+.fato { position: relative; min-inline-size: 0; }
+.fato + .fato::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: calc(var(--coluna) / -2); inline-size: 1px; background: var(--linha); }
+.fato dt { margin-block-end: .35rem; color: var(--texto-suave); font-size: .8125rem; line-height: 1.35; }
+.fato dd { margin: 0; font-size: .9375rem; line-height: 1.5; }
+.fato a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+.fato a:hover { text-decoration-color: currentColor; }
+
+/* ---------- Tratamentos: foto 4:5 à esquerda; título, seletor e índice à direita ---------- */
+/* O painel (foto + índice) ocupa as três linhas da grade como subgrid: a foto desce ao lado do título e do
+   seletor, e o índice fica na última linha. O painel em si não recebe clique (só a foto e a lista). */
+.trat-in {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: auto auto 1fr;
+  column-gap: var(--coluna);
+}
+.trat-in > .sec-head { grid-column: 7 / -1; grid-row: 1; margin: 0; }
+.trat-in > .sec-head .lead { max-inline-size: 44ch; }
+.seletor { grid-column: 7 / -1; grid-row: 2; margin-block: clamp(2rem, 3.4vw, 2.75rem) clamp(1.75rem, 3vw, 2.5rem); }
+.painel {
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-rows: subgrid;
+  pointer-events: none;
+}
+.painel > * { pointer-events: auto; }
+.painel:focus-visible { outline: none; }
+.painel:focus-visible .trat-lista { outline: 2px solid var(--foco); outline-offset: 4px; }
+.trat-foto { grid-column: 1 / span 5; grid-row: 1 / -1; align-self: start; aspect-ratio: 4 / 5; }
+.trat-lista { grid-column: 7 / -1; grid-row: 3; align-self: end; border-block-end: 1px solid var(--linha); }
+/* Sem foto em nenhuma categoria: título e seletor à esquerda, índice à direita. */
+.trat-in--sem-foto > .sec-head { grid-column: 1 / span 5; }
+.trat-in--sem-foto > .seletor { grid-column: 1 / span 5; }
+.trat-in--sem-foto .trat-lista { grid-row: 1 / -1; align-self: start; }
+/* Categoria sem foto entre outras com foto: o índice fica no mesmo lugar (a coluna da foto fica livre). */
+
+/* Seletor segmentado: um retângulo de fio fino, o segmento escolhido em tinta. Só muda com o clique. */
+.seletor { display: flex; border: 1px solid var(--controle); border-radius: var(--raio); }
+.seletor-aba {
+  position: relative;
+  flex: 1 1 0;
+  min-inline-size: 0;
+  min-block-size: 3rem;
+  padding: .625rem .75rem;
+  color: var(--texto-suave);
+  background: transparent;
+  border: 0;
+  font: 500 .9375rem/1.2 var(--sans);
+  transition: color 160ms var(--ease), background-color 160ms var(--ease);
+}
+.seletor-aba + .seletor-aba { border-inline-start: 1px solid var(--controle); }
+.seletor-aba:hover { color: var(--texto); background: color-mix(in srgb, var(--texto) 5%, transparent); }
+.seletor-aba[aria-selected="true"] { color: var(--fundo); background: var(--texto); }
+.seletor-aba:focus-visible { z-index: 1; outline-offset: 3px; }
+
+/* Índice: linhas com fio em cima; a linha inteira é o link (o ::after do nome cobre a linha). */
+.trat {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 1.5rem;
+  align-items: baseline;
+  padding-block: 1.375rem 1.5rem;
+  border-block-start: 1px solid var(--linha);
+  transition: border-color 160ms var(--ease);
+}
+.trat-nome { grid-column: 1; font-size: clamp(1.5rem, 2vw, 1.75rem); font-weight: 400; letter-spacing: -.015em; line-height: 1.12; }
+.trat-texto { grid-column: 1; margin-block-start: .55rem; max-inline-size: 52ch; color: var(--texto-suave); font-size: 1rem; line-height: 1.55; }
+/* Ação visível e discreta (texto suave, sublinhado leve); escurece no hover e no foco.
+   No celular vira só o símbolo do WhatsApp (a frase continua como descrição do link). */
+.trat-acao { grid-column: 2; grid-row: 1; display: inline-flex; align-items: center; color: var(--texto-suave); font-size: .9375rem; white-space: nowrap; transition: color 160ms var(--ease); }
+.trat-acao .ico { display: none; }
+.trat-acao-txt { text-decoration: underline 1px; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: .3em; transition: text-decoration-color 160ms var(--ease); }
+.trat-link { color: inherit; text-decoration: none; }
+.trat-link::after { content: ""; position: absolute; inset: 0; }
+.trat-link:focus-visible { outline: none; }
+.trat-link:focus-visible::after { outline: 2px solid var(--foco); outline-offset: 2px; }
+.trat-lista--links .trat:hover, .trat-lista--links .trat:focus-within,
+.trat-lista--links .trat:hover + .trat, .trat-lista--links .trat:focus-within + .trat { border-block-start-color: var(--texto); }
+.trat-lista--links .trat:last-child:hover, .trat-lista--links .trat:last-child:focus-within { box-shadow: 0 1px 0 var(--texto); }
+.trat:hover .trat-acao, .trat:focus-within .trat-acao { color: var(--acento); }
+.trat:hover .trat-acao-txt, .trat:focus-within .trat-acao-txt { text-decoration-color: currentColor; }
+
+/* ---------- Avaliação: trilho 1-2-3 sobre o plano de travertino claro ---------- */
+/* O fio passa atrás dos números; cada número tem o fundo do plano e abre um respiro no fio. */
+.trilho { position: relative; display: grid; grid-template-columns: repeat(var(--paradas, 3), minmax(0, 1fr)); column-gap: var(--coluna); }
+.trilho::before { content: ""; position: absolute; inset: .75rem 0 auto; block-size: 1px; background: var(--pedra); }
+.parada { position: relative; min-inline-size: 0; padding-inline-end: clamp(0rem, 2.5vw, 3rem); }
+.parada-num { position: relative; display: inline-block; padding-inline: .875rem; margin-inline-start: -.875rem; background: var(--travertino-claro); font-size: .9375rem; font-weight: 500; line-height: 1.5rem; }
+.parada:first-child .parada-num { padding-inline-start: 0; margin-inline-start: 0; }
+.parada h3 { margin-block-start: clamp(1.5rem, 2.6vw, 2.25rem); font-size: clamp(1.5rem, 2.1vw, 1.875rem); font-weight: 400; letter-spacing: -.015em; line-height: 1.15; }
+.parada p { margin-block-start: .75rem; max-inline-size: 36ch; color: var(--texto-suave); font-size: 1rem; line-height: 1.55; }
+
+/* ---------- Sobre: sala ampla + detalhe menor em escada; texto e registro na coluna da direita ---------- */
+.sobre-in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--coluna); row-gap: var(--coluna); align-items: start; }
+.sobre-foto { aspect-ratio: 3 / 2; }
+/* Sala ampla à esquerda (duas linhas); texto e, abaixo dele, o detalhe na coluna da direita. */
+.sobre-foto--ampla { grid-column: 1 / span 7; grid-row: 1 / span 2; }
+.sobre-foto--detalhe { grid-column: 9 / -1; grid-row: 2; }
+.sobre-texto { grid-column: 9 / -1; grid-row: 1; display: flex; flex-direction: column; min-inline-size: 0; }
+/* Com as duas fotos, a sala acompanha a altura da coluna da direita (texto + detalhe): as duas colunas
+   terminam juntas, sem vazio embaixo da foto ampla. */
+@media (min-width: 761px) {
+  .sobre-in--2 .sobre-foto--ampla { align-self: stretch; aspect-ratio: auto; min-block-size: 22rem; }
+  .sobre-in--2 .sobre-foto--ampla img { position: absolute; inset: 0; }
+}
+.sobre-in--0 .sobre-texto { grid-column: 1 / span 8; grid-row: auto; }
+.sobre-abre { margin-block-start: clamp(1.5rem, 2.6vw, 2.25rem); max-inline-size: 30ch; font: 400 clamp(1.375rem, 1.85vw, 1.75rem)/1.3 var(--display); letter-spacing: -.012em; }
+.sobre-corpo { margin-block-start: 1.25rem; max-inline-size: 52ch; color: var(--texto-suave); }
+.sobre-assinatura { margin-block-start: 1.25rem; font-size: .9375rem; }
+/* O registro segue logo abaixo do texto. */
+.sobre-texto > .sobre-registro { margin-block-start: 1.5rem; }
+
+/* Registro do responsável técnico: caixa de linha fina (nome | registro). Em coluna estreita, empilha. */
+.sobre-texto { container-type: inline-size; }
+.registro { display: flex; inline-size: fit-content; max-inline-size: 100%; margin: 0; border: 1px solid var(--pedra); border-radius: var(--raio); }
+.registro > div { min-inline-size: 0; padding: .75rem 1.125rem .8rem; }
+.registro > div + div { border-inline-start: 1px solid var(--linha-forte); }
+.registro dt { color: var(--texto-suave); font-size: .8125rem; line-height: 1.35; }
+.registro dd { margin: .15rem 0 0; font-size: .9375rem; font-weight: 500; line-height: 1.4; }
+@container (max-width: 21rem) {
+  .registro { flex-direction: column; inline-size: 100%; }
+  .registro > div + div { border-inline-start: 0; border-block-start: 1px solid var(--linha-forte); }
+}
+
+/* ---------- Profissionais: índice em linhas na largura toda (nome | cargo | registro) ---------- */
+/* As colunas da linha seguem a grade de 12: mídia + nome nas colunas 1–6, cargo em 7–9, registro em 10–12. */
+.profs { border-block-end: 1px solid var(--linha); }
+.prof {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--coluna);
+  align-items: center;
+  padding-block: 1.25rem;
+  border-block-start: 1px solid var(--linha);
+}
+.prof-foto { grid-column: 1; inline-size: 100%; max-inline-size: 5.5rem; aspect-ratio: 1; }
+.prof-txt { grid-column: 2 / span 5; min-inline-size: 0; padding-inline-start: clamp(.75rem, 1.5vw, 1.5rem); }
+.prof-cargo { grid-column: 7 / span 3; color: var(--texto-suave); font-size: .9375rem; line-height: 1.45; }
+.prof-reg { grid-column: 10 / -1; font-size: .9375rem; line-height: 1.45; }
+/* Com retrato: a foto 4:5 ocupa as colunas 1–2 e o texto desce para a base da foto. */
+.prof--foto { align-items: end; }
+.prof--foto .prof-foto { grid-column: 1 / span 2; inline-size: auto; aspect-ratio: 4 / 5; }
+.prof--foto .prof-txt { grid-column: 3 / span 4; padding-inline-start: 0; }
+.prof--texto .prof-txt { grid-column: 1 / span 6; padding-inline-start: 0; }
+.prof-foto img { object-position: center 30%; }
+.prof-foto--iniciais { display: grid; place-items: center; color: var(--texto-travertino); }
+.prof-iniciais { font: 400 2rem/1 var(--display); letter-spacing: -.02em; }
+.prof-txt h3 { font-size: clamp(1.375rem, 1.8vw, 1.625rem); font-weight: 400; letter-spacing: -.012em; }
+.prof-bio { margin-block-start: .5rem; max-inline-size: 52ch; color: var(--texto-suave); font-size: .9375rem; line-height: 1.5; }
+
+/* ---------- Galeria: mosaico 8 + 4 / 4 + 8 sobre o plano de travertino claro ---------- */
+.gal { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--coluna); }
+.gal-item { min-inline-size: 0; }
+.gal-item--largo { grid-column: span 8; aspect-ratio: 3 / 2; }
+.gal-item--alto { grid-column: span 4; }
+.gal-item--inteiro { grid-column: 1 / -1; aspect-ratio: 21 / 9; }
+.gal-item img { position: absolute; inset: 0; transition: scale 450ms var(--ease); }
+.gal-zoom { position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; padding: 0; background: none; border: 0; border-radius: 0; cursor: zoom-in; }
+.gal-zoom:focus-visible { outline: none; }
+.gal-item:has(.gal-zoom:focus-visible) { outline: 2px solid var(--foco); outline-offset: 3px; }
+@media (hover: hover) {
+  .gal-item:hover img { scale: 1.02; }
+}
+
+/* ---------- Relatos (só com relatos reais e autorizados) ---------- */
+.relatos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem var(--coluna); }
+.relatos--um { grid-template-columns: minmax(0, 1fr); }
+.relato { padding-block-start: 1.5rem; border-block-start: 1px solid var(--linha); }
+.relato blockquote { margin: 0; }
+.relato blockquote p { max-inline-size: 40ch; font: 400 clamp(1.25rem, 1.8vw, 1.625rem)/1.4 var(--display); letter-spacing: -.01em; }
+.relato figcaption { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-block-start: 1.25rem; font-size: .9375rem; }
+.relato-autor { font-weight: 500; }
+.relato-origem { color: var(--texto-suave); }
+
+/* Seções de serviço (Dúvidas, Onde estamos): títulos um degrau abaixo das seções de conteúdo. */
+.sec-faq h2, .sec-local h2 { font-size: clamp(2.25rem, 3.6vw, 3.5rem); }
+
+/* ---------- Dúvidas: título e botão à esquerda, acordeão de fios à direita ---------- */
+.faq-in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--coluna); row-gap: 2.5rem; align-items: start; }
+.faq-info { grid-column: 1 / span 4; }
+.faq-info .sec-head { margin: 0; }
+.faq-info .lead { max-inline-size: 32ch; }
+.faq-info .btn { margin-block-start: 2rem; }
+.faq { grid-column: 6 / -1; border-block-end: 1px solid var(--linha); }
+.faq details { border-block-start: 1px solid var(--linha); }
+.faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-block-size: 4.25rem;
+  padding-block: 1.125rem;
+  padding-inline-end: .25rem;
+  list-style: none;
+  font-size: clamp(1.0625rem, 1.3vw, 1.1875rem);
+  font-weight: 500;
+  line-height: 1.35;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq-p { transition: color 160ms var(--ease); }
+.faq summary:hover .faq-p { color: var(--acento); }
+.faq summary:focus-visible { outline-offset: 4px; }
+/* +/− de fio fino: dois traços de 1px; o vertical gira para virar o "−" quando abre. */
+.faq-sinal { position: relative; flex: 0 0 auto; inline-size: .875rem; block-size: .875rem; color: var(--texto); }
+.faq-sinal::before, .faq-sinal::after { content: ""; position: absolute; inset: 50% 0 auto; block-size: 1px; background: currentColor; }
+.faq-sinal::after { transform: rotate(90deg); transition: transform 200ms var(--ease); }
+.faq details[open] .faq-sinal::after { transform: rotate(0deg); }
+.faq-r p { padding: 0 clamp(1.5rem, 4vw, 3.5rem) 1.5rem 0; max-inline-size: 62ch; color: var(--texto-suave); }
+@supports selector(::details-content) {
+  .faq { interpolate-size: allow-keywords; }
+  .faq details::details-content { block-size: 0; overflow: clip; transition: block-size 220ms var(--ease), content-visibility 220ms allow-discrete; }
+  .faq details[open]::details-content { block-size: auto; }
+}
+
+/* ---------- Onde estamos: endereço, horários em tabela e contato (mapa só com mapaEmbed) ---------- */
+.local { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--coluna); row-gap: 2.5rem; align-items: stretch; }
+.local-info { grid-column: 1 / -1; }
+.local-blocos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.25rem var(--coluna); }
+.local--mapa .local-info { grid-column: 1 / span 6; }
+.local--mapa .local-blocos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.local--mapa .mapa { grid-column: 8 / -1; }
+.local-bloco { min-inline-size: 0; padding-block-start: 1rem; border-block-start: 1px solid var(--linha-forte); }
+.local-bloco h3 { margin-block-end: .75rem; color: var(--texto-suave); font: 400 .8125rem/1.35 var(--sans); letter-spacing: 0; }
+.local-bloco p { font-size: 1rem; line-height: 1.55; }
+.local-bloco a:not(.text-link) { text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+.local-bloco a:not(.text-link):hover { text-decoration-color: currentColor; }
+.local-contato p + p { margin-block-start: .25rem; }
+.local-rota { margin-block-start: .5rem; }
+.horas { margin: 0; }
+.horas-linha { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-block: .5rem; border-block-end: 1px solid var(--linha); font-size: 1rem; line-height: 1.45; }
+.horas-linha:first-child { padding-block-start: 0; }
+.horas-linha:last-child { border-block-end: 0; }
+.horas dt { min-inline-size: 0; }
+.horas dd { margin: 0; text-align: end; white-space: nowrap; }
+.mapa { position: relative; min-block-size: clamp(20rem, 32vw, 28rem); overflow: hidden; border: 1px solid var(--linha-forte); border-radius: var(--raio); background: var(--secundaria); }
+.mapa iframe { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; border: 0; }
+.mapa iframe:focus-visible { outline-offset: -3px; }
+
+/* ---------- Fecho: faixa vinho, formulário curto e o quadro final da cena à direita ---------- */
+.sec-final {
+  --claro: var(--cta-texto);
+  --claro-suave: color-mix(in srgb, var(--cta-texto) 80%, transparent);
+  --claro-linha: color-mix(in srgb, var(--cta-texto) 28%, transparent);
+  --claro-borda: color-mix(in srgb, var(--cta-texto) 58%, transparent);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  color: var(--claro);
+  background: var(--primaria);
+}
+.sec-final > .container { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--coluna); }
+.final-in { grid-column: 1 / span 6; min-inline-size: 0; }
+.sec-final:not(:has(.final-quadro)) .final-in { grid-column: 1 / span 8; }
+/* Quadro final da cena: começa na coluna 8 e sangra até a borda direita. Borda nítida, sem véu nem degradê. */
+.final-quadro {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inset-inline-start: calc(var(--margem) + (100% - 2 * var(--margem) - 11 * var(--coluna)) * 7 / 12 + 7 * var(--coluna));
+  z-index: -1;
+  background: color-mix(in srgb, var(--primaria) 70%, #000) var(--quadro-retrato, var(--quadro-final, none)) 50% 55% / cover no-repeat;
+}
+.sec-final h2 { max-inline-size: 13ch; color: var(--claro); }
+.sec-final .sec-head { margin-block-end: 0; }
+.sec-final .sec-head .lead { max-inline-size: 42ch; color: var(--claro-suave); }
+.final-in > .btn { margin-block-start: 2.25rem; }
+.final-contato { display: flex; flex-wrap: wrap; gap: .35rem 1.75rem; margin-block-start: 1.75rem; font-size: 1rem; }
+.final-contato a { color: var(--claro); text-decoration-color: var(--claro-borda); }
+.final-contato a:hover { text-decoration-color: currentColor; }
+
+.consulta { margin-block-start: clamp(2.25rem, 4vw, 3rem); padding-block-start: clamp(1.75rem, 3vw, 2.25rem); border-block-start: 1px solid var(--claro-linha); }
+.consulta-titulo { color: var(--claro); font-size: clamp(1.375rem, 1.7vw, 1.625rem); }
+.consulta-intro { margin-block-start: .5rem; color: var(--claro-suave); font-size: .9375rem; }
+.consulta-form { display: grid; gap: 1.5rem; margin-block-start: 1.75rem; }
+.campo { display: grid; gap: .5rem; max-inline-size: 30rem; }
+.campo label, .grupo legend { color: var(--claro-suave); font-size: .875rem; font-weight: 400; line-height: 1.35; }
+.campo select {
+  inline-size: 100%;
+  min-block-size: 3rem;
+  padding: .5rem .75rem;
+  color: var(--claro);
+  background: transparent;
+  border: 1px solid var(--claro-borda);
+  border-radius: var(--raio);
+  color-scheme: dark;
+  font-size: 1rem;
+}
+.campo select:hover { border-color: var(--claro); }
+.campo select option, .campo select optgroup { color: var(--texto); background: var(--fundo); }
+.consulta-opcoes { display: flex; flex-wrap: wrap; gap: 1.5rem clamp(2rem, 4vw, 3rem); }
+.grupo { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.grupo legend { padding: 0; margin-block-end: .5rem; }
+.opcoes { display: flex; flex-wrap: wrap; gap: .5rem; }
+.opcao { position: relative; cursor: pointer; }
+.opcao input { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; opacity: 0; }
+.opcao span {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding: .5rem 1rem;
+  border: 1px solid var(--claro-borda);
+  border-radius: var(--raio);
+  font-size: .9375rem;
+  transition: background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease);
+}
+.opcao:hover span { border-color: var(--claro); }
+.opcao input:checked + span { color: var(--primaria); background: var(--claro); border-color: var(--claro); }
+.opcao input:focus-visible + span { outline: 2px solid var(--claro); outline-offset: 2px; }
+.consulta-status { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; color: var(--claro-suave); font-size: .875rem; }
+.consulta-status:not(:has(button:not([hidden]))) { display: none; }
+.consulta-status button { min-block-size: 2.75rem; padding: 0; color: var(--claro); background: none; border: 0; font-size: .875rem; text-decoration: underline 1px; text-decoration-color: var(--claro-borda); text-underline-offset: .25em; }
+.consulta-status button:hover { text-decoration-color: currentColor; }
+.consulta-form .btn { justify-self: start; }
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 1100px) {
+  .faq-info { grid-column: 1 / span 5; }
+  .faq { grid-column: 6 / -1; }
+  .sobre-foto--ampla { grid-column: 1 / span 7; }
+  .sobre-foto--detalhe, .sobre-texto { grid-column: 8 / -1; }
+  .local-blocos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 900px) {
+  /* Fecho: até 900px o formulário e o quadro final ficam lado a lado; abaixo disso, o quadro vem depois do
+     formulário, na largura toda, encostado no fim da faixa. */
+  .sec-final { display: flex; flex-direction: column; }
+  .sec-final:has(.final-quadro) { padding-block-end: 0; }
+  .final-quadro { order: 1; position: relative; inset: auto; z-index: 0; aspect-ratio: 16 / 9; margin-block-start: clamp(2.5rem, 6vw, 4rem); background-image: var(--quadro-final, none); border-block-start: 1px solid var(--claro-linha); }
+  .final-in, .sec-final:not(:has(.final-quadro)) .final-in { grid-column: 1 / span 10; }
+
+  /* Tratamentos: título e seletor em cima; de 761 a 900px, foto e índice lado a lado na mesma linha. */
+  .trat-in { display: block; }
+  .trat-in > .sec-head { margin-block-end: 0; }
+  .trat-in > .sec-head + .painel { margin-block-start: clamp(1.75rem, 5vw, 2.5rem); }
+  .seletor { margin-block: clamp(1.75rem, 5vw, 2.5rem) clamp(1.5rem, 4vw, 2rem); }
+  .painel { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); grid-template-rows: auto; align-items: start; column-gap: var(--coluna); }
+  .painel--sem-foto { display: block; }
+  .trat-foto, .trat-lista { grid-column: auto; grid-row: auto; }
+  .trat-foto { aspect-ratio: 4 / 5; }
+  .trat-lista { align-self: start; }
+  .cab-dupla h2, .sec-head.cab-dupla .lead { grid-column: 1 / -1; }
+  /* Profissionais: mídia à esquerda; nome, cargo e registro empilhados à direita. */
+  .prof, .prof--foto { grid-template-columns: 4.75rem minmax(0, 1fr); column-gap: 1.25rem; row-gap: .2rem; align-items: center; }
+  .prof--foto { grid-template-columns: 7rem minmax(0, 1fr); align-items: end; }
+  .prof--texto { grid-template-columns: minmax(0, 1fr); }
+  .prof-foto, .prof--foto .prof-foto { grid-column: 1; grid-row: 1 / span 3; align-self: start; inline-size: 100%; max-inline-size: none; }
+  .prof--foto .prof-foto { align-self: end; }
+  .prof-txt, .prof--foto .prof-txt, .prof-cargo, .prof-reg { grid-column: 2; padding-inline-start: 0; }
+  .prof--texto .prof-txt, .prof--texto .prof-cargo, .prof--texto .prof-reg { grid-column: 1; }
+  .prof-cargo, .prof-reg { font-size: .9375rem; }
+  .prof-reg { color: var(--texto-suave); }
+  .prof-iniciais { font-size: 1.625rem; }
+  .faq-info, .faq { grid-column: 1 / -1; }
+  .local--mapa .local-info, .local--mapa .mapa { grid-column: 1 / -1; }
+}
+@media (max-width: 900px) and (orientation: portrait) {
+  .final-quadro { background-position: 50% 62%; }
+}
+
+@media (max-width: 760px) {
+  .fatos-in { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem var(--coluna); padding-block: 1.25rem 1.375rem; }
+  .fato { padding-block-start: .875rem; border-block-start: 1px solid var(--linha); }
+  .fato + .fato::before { content: none; }
+  /* Horário ocupa a linha inteira ("Segunda a sexta, 9h às 19h" sem quebra no meio do horário). */
+  .fato--horas { grid-column: 1 / -1; padding-block-start: 0; border-block-start: 0; }
+  .fatos-in:not(:has(.fato--horas)) .fato:nth-child(-n + 2) { padding-block-start: 0; border-block-start: 0; }
+  .fato-hora { white-space: nowrap; }
+
+  /* Tratamentos empilhado: foto (até 20rem de altura) e índice embaixo. */
+  .painel { display: block; }
+  .trat-foto { inline-size: 100%; aspect-ratio: 4 / 4.6; max-block-size: 20rem; margin-block-end: clamp(1.25rem, 4vw, 2rem); }
+  .trat { padding-block: 1.25rem 1.375rem; column-gap: 1rem; }
+  .trat-nome { font-size: 1.5rem; }
+  .trat-texto { font-size: .9375rem; }
+  .trat-acao { grid-row: 1 / span 2; align-self: center; }
+  .trat-acao .ico { display: inline-grid; font-size: 1.25rem; color: var(--acento); }
+  .trat-acao-txt { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  .trilho { grid-template-columns: minmax(0, 1fr); row-gap: 2rem; }
+  .trilho::before { inset: .75rem auto .5rem .3rem; inline-size: 1px; block-size: auto; }
+  .parada { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); padding: 0; }
+  .parada-num, .parada:first-child .parada-num { grid-row: 1 / span 2; align-self: start; justify-self: start; inline-size: .625rem; margin: 0; padding: 0 0 .5rem; text-align: center; }
+  .parada h3 { grid-column: 2; margin-block-start: 0; font-size: 1.5rem; }
+  .parada p { grid-column: 2; margin-block-start: .5rem; }
+
+  .sobre-foto--ampla, .sobre-foto--detalhe, .sobre-texto, .sobre-in--0 .sobre-texto { grid-column: 1 / -1; grid-row: auto; }
+  .sobre-texto { order: -1; margin-block-end: .75rem; }
+  .sobre-foto--detalhe { inline-size: 62%; justify-self: end; }
+  .registro > div { padding: .625rem .875rem .7rem; }
+  .registro dd { font-size: .875rem; }
+
+
+  .gal { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  .gal-item--largo, .gal-item--inteiro { grid-column: 1 / -1; aspect-ratio: 3 / 2; }
+  .gal-item--alto { grid-column: span 1; aspect-ratio: 4 / 5; }
+  /* Duas altas lado a lado no meio; a larga seguinte volta à largura toda. */
+
+  .relatos { grid-template-columns: minmax(0, 1fr); }
+
+  /* O sinal fica fora da área do botão flutuante do WhatsApp. */
+  .faq summary { min-block-size: 3.75rem; padding-block: 1rem; padding-inline-end: 3.5rem; }
+  .faq-r p { padding-inline-end: 0; }
+
+  .local-blocos, .local--mapa .local-blocos { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+  .mapa { min-block-size: 16rem; }
+
+  .final-quadro { aspect-ratio: 4 / 3; }
+  .final-in, .sec-final:not(:has(.final-quadro)) .final-in { grid-column: 1 / -1; }
+  .consulta-opcoes { flex-direction: column; }
+  .consulta-form .btn { justify-self: stretch; }
+}
+
+/* Alvos de toque ≥ 44px no celular e em qualquer tela de toque (iPad incluído). As margens negativas
+   mantêm o ritmo do texto; só a área clicável cresce. */
+@media (max-width: 760px), (pointer: coarse) {
+  .fato--contato a, .local-contato a, .final-contato a { display: inline-flex; align-items: center; min-block-size: 2.75rem; }
+  .fato--contato a { margin-block: -.65rem; }
+  .local-contato p + p { margin-block-start: 0; }
+  .final-contato { row-gap: 0; }
+}
+
+@media (max-width: 374px) {
+  .seletor-aba { padding-inline: .375rem; font-size: .875rem; }
+}
