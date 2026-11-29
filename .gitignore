@@ -24,3 +24,6 @@ experimentos/advocacia-cena/*.jpg
 experimentos/dentista-cena/render/
 # capturas de verificação do Codex (não publicar)
 public/dentista/verification/
+public/estetica/verification/
+public/pousada/verification/
+public/pousada/.taste-skill/

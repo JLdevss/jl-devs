@@ -1,9 +1,9 @@
 // Esta função também é executada no Chromium, sem dependências do Node.
 export function prepararAuditoria() {
-  const controle = 'a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=link], [tabindex], iframe';
+  const controle = 'a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=link], [role=tab], [tabindex], iframe';
   const topo = 'header, [role=banner], #hero, .hero, #fatos, .fatos, main > :first-child';
   const limpar = texto => texto?.replace(/\s+/g, ' ').trim() || '';
-  const nome = el => (limpar(el.getAttribute('aria-label') || el.innerText || el.getAttribute('title') || el.name) || el.localName).slice(0, 100);
+  const nome = el => (limpar(el.getAttribute('aria-label') || el.innerText || el.labels?.[0]?.innerText || el.getAttribute('title') || el.name) || el.localName).slice(0, 100);
   const nomeSecao = el => limpar(el.querySelector('h1,h2')?.innerText)
     || (el.matches('#fatos,.fatos') ? 'Informações da clínica' : el.getAttribute('aria-label') || el.id || el.localName);
   const descrever = el => nome(el) + (el.id ? ' (#' + el.id + ')' : ' (' + el.localName + ')');
@@ -59,7 +59,9 @@ export function prepararAuditoria() {
           const ps = getComputedStyle(n, p);
           return ps.content !== 'none' && (ps.backgroundImage !== 'none' || rgba(ps.backgroundColor)[3] > 0);
         });
-        complexo ||= imagem || pseudo || n.matches('#hero, .hero') && !!n.querySelector('canvas, video');
+        complexo ||= imagem || pseudo
+          || n.matches('#hero, .hero, .final') && !!n.querySelector('picture,canvas,video')
+          || n.matches('header,[role=banner]') && ['fixed', 'sticky'].includes(s.position) && bg[3] < 1;
       }
       complexo ||= s.mixBlendMode !== 'normal' || s.filter !== 'none' || s.backdropFilter !== 'none';
       fundo = sobre(fundo, bg);
@@ -131,15 +133,47 @@ export function prepararAuditoria() {
     });
   }
 
-  function tamanhos() {
-    return [...document.querySelectorAll(controle)].flatMap(el => {
-      if (el.matches(':disabled,[aria-disabled=true]') || el.tabIndex < 0 && !el.matches('summary,[role=button],[role=link]')) return [];
-      const caixa = el.matches('input[type=radio],input[type=checkbox]') && el.labels?.length ? el.labels[0] : el;
-      if (!visivel(caixa) || cortado(caixa)) return [];
-      const { width, height, bottom, right } = caixa.getBoundingClientRect();
-      if (bottom <= 0 || right <= 0 || width >= 44 && height >= 44) return [];
-      return [{ alvo: descrever(caixa), largura: Math.round(width * 10) / 10, altura: Math.round(height * 10) / 10 }];
-    });
+  async function tamanhos() {
+    const minimo = 44;
+    const inicio = { left: scrollX, top: scrollY, behavior: 'instant' };
+    const resultados = [];
+    try {
+      for (const el of document.querySelectorAll(controle)) {
+        if (el.matches(':disabled,[aria-disabled=true]') || el.tabIndex < 0 && !el.matches('summary,[role=button],[role=link],[role=tab]')) continue;
+        const caixa = el.matches('input[type=radio],input[type=checkbox]') && el.labels?.length ? el.labels[0] : el;
+        if (!visivel(caixa) || cortado(caixa)) continue;
+        const { width, height, bottom, right } = caixa.getBoundingClientRect();
+        if (bottom <= 0 || right <= 0 || width >= minimo && height >= minimo) continue;
+        caixa.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+        await new Promise(requestAnimationFrame);
+        const r = caixa.getBoundingClientRect();
+        const cx = (r.left + r.right) / 2;
+        const cy = (r.top + r.bottom) / 2;
+        const atingivel = (x, y) => {
+          if (x < 0 || y < 0 || x >= document.documentElement.clientWidth || y >= innerHeight) return false;
+          const hit = document.elementFromPoint(x, y);
+          if (!hit) return false;
+          const dono = hit.closest(controle);
+          return dono ? dono === el || dono === caixa : caixa.contains(hit) || el.contains(hit);
+        };
+        if (atingivel(cx, cy) && temGradeDeToque(atingivel, cx, cy, minimo)) continue;
+        resultados.push({ alvo: descrever(caixa), largura: Math.round(width * 10) / 10, altura: Math.round(height * 10) / 10 });
+      }
+    } finally {
+      scrollTo(inicio);
+    }
+    return resultados;
+  }
+
+  function temGradeDeToque(atingivel, cx, cy, minimo) {
+    // Mede o alvo efetivo, inclusive pseudo-elementos. Testa centros deslocados
+    // para cobrir expansões assimétricas e desconta meio pixel em cada borda.
+    const raio = minimo / 2 - 0.5;
+    const centros = centro => [centro, ...Array.from({ length: Math.floor(raio) }, (_, i) => [centro - i - 1, centro + i + 1]).flat()];
+    const deslocamentos = [-raio, -raio / 2, 0, raio / 2, raio];
+    return centros(cx).some(x => atingivel(x - raio, cy) && atingivel(x + raio, cy)
+      && centros(cy).some(y => atingivel(cx, y - raio) && atingivel(cx, y + raio)
+        && deslocamentos.every(dx => deslocamentos.every(dy => atingivel(x + dx, y + dy)))));
   }
   function imagens() {
     return [...document.images].filter(img => visivel(img) && !cortado(img)).flatMap(img => {
@@ -170,6 +204,62 @@ export function prepararAuditoria() {
     };
     return { topo: verificar([...document.querySelectorAll(topo)]), rodape: verificar([...document.querySelectorAll('footer,[role=contentinfo]')]) };
   }
+
+  function conteudo(ramo) {
+    const links = [...document.querySelectorAll('a[href]')];
+    const problemas = [];
+    if (ramo !== 'dentista') {
+      const h1 = [...document.querySelectorAll('h1')].filter(visivel).length;
+      if (h1 !== 1) problemas.push('Esperado um h1 visível, encontrados ' + h1 + '.');
+    }
+    for (const link of links) {
+      if (!['wa.me', 'api.whatsapp.com', 'web.whatsapp.com'].includes(link.hostname)) continue;
+      if (/\[TROCAR\]/i.test(new URL(link.href).searchParams.get('text') || '')) {
+        problemas.push('Link de WhatsApp com [TROCAR]: ' + descrever(link) + '.');
+      }
+    }
+    const rodape = [...document.querySelectorAll('footer,[role=contentinfo]')].filter(visivel).map(el => limpar(el.innerText)).join(' ');
+    if (ramo === 'estetica') {
+      const responsavel = /(?:respons[aá]vel\s+(?:t[eé]cnic[oa]|profissional)|profissional\s+respons[aá]vel|responsabilidade\s+t[eé]cnica)/iu;
+      const registro = /(?:\b(?:CRBM|COREN|CRM|CREFITO|CRO|CRF|CRN|CRP|CREF)\s*[-/]?\s*(?:[A-Z]{2}[ /-]*)?\d+\b|\bregistro\s+profissional\b)/iu;
+      if (!responsavel.test(rodape) || !registro.test(rodape)) {
+        problemas.push('Responsável profissional e registro precisam estar visíveis no rodapé.');
+      }
+    }
+    if (ramo === 'pousada') {
+      const galeria = document.querySelector('#galeria');
+      const grade = galeria?.querySelector('.galeria-grid');
+      if (visivel(galeria)) {
+        const quadros = [...(grade?.children || [])].flatMap(item =>
+          item.matches('.galeria-linha') && item.children.length ? [...item.children] : [item]
+        ).filter(visivel);
+        if (!quadros.length) problemas.push('A seção Galeria está visível sem quadros com fotos.');
+        quadros.forEach((quadro, i) => {
+          const foto = quadro.querySelector('img');
+          const vazio = '.placeholder,[data-placeholder],[data-pendente]';
+          if (!visivel(foto) || !foto.complete || !foto.naturalWidth || quadro.matches(vazio) || foto.matches(vazio)) {
+            problemas.push('Quadro vazio ou sem foto na galeria, posição ' + (i + 1) + '.');
+          }
+        });
+      }
+      const demo = Boolean(document.querySelector('meta[name=robots][content*="noindex"]'))
+        && (Boolean(document.querySelector('.barra-campos[data-demonstracao]')) || /modelo demonstrativo/i.test(document.body.innerText));
+      const avaliacoes = [...document.querySelectorAll('#avaliacoes,[itemtype$="/Review"],[itemtype$="/AggregateRating"]')].filter(visivel);
+      const rotulo = /(?:depoimentos?|avalia[çc][õo]es?)\s+(?:fict[ií]ci[oa]s?|ilustrativ[oa]s?|demonstrativ[oa]s?|de\s+(?:exemplo|demonstra[çc][aã]o))|(?:nomes|relatos)\s+fict[ií]cios/i;
+      if (demo && avaliacoes.some(el => !rotulo.test(el.innerText || ''))) {
+        problemas.push('Avaliação exibida no modelo sem identificação explícita como demonstrativa.');
+      }
+      for (const script of document.querySelectorAll('script[type="application/ld+json"]')) {
+        const temAvaliacao = /"(?:review|aggregateRating)"\s*:|"@type"\s*:\s*"(?:Review|AggregateRating)"/i;
+        if (demo && temAvaliacao.test(script.textContent)) problemas.push('O modelo publica avaliações em dados estruturados.');
+      }
+    }
+    return {
+      problemas,
+      rodape,
+      textos: [document.body.innerText, ...[...document.querySelectorAll('details:not([open])')].filter(visivel).map(el => el.textContent)]
+    };
+  }
   const antesFoco = new WeakMap();
   function assinaturaFoco(el, pseudo) {
     const s = getComputedStyle(el, pseudo);
@@ -194,7 +284,7 @@ export function prepararAuditoria() {
   }
   function foco() {
     const el = document.activeElement;
-    if (!el || el === document.body || el === document.documentElement) return null;
+    if (!el || el === document.body || el === document.documentElement) return {};
     const rotulo = el.labels?.[0] || el;
     const anterior = antesFoco.get(el);
     const estilos = estilosFoco(el);
@@ -220,5 +310,5 @@ export function prepararAuditoria() {
         ordem: i + 1, hero: Boolean(hero) };
     });
   }
-  globalThis.dentistaQa = { textos, amostrarFundo, tamanhos, imagens, medidaLargura, credenciais, iniciarFoco, foco, partes };
+  globalThis.templateQa = { textos, amostrarFundo, tamanhos, imagens, medidaLargura, credenciais, conteudo, iniciarFoco, foco, partes };
 }
