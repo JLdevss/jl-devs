@@ -1,0 +1,61 @@
+# JL Devs
+
+> A JL Devs é uma dupla de desenvolvedores de Santa Catarina (Brasil) que cria sites, sistemas de gestão e automações com inteligência artificial para pequenos negócios. Trabalha com pagamento único e sem mensalidade nos sites (a partir de R$ 350), mostra um rascunho antes de programar e atende todo o Brasil pela internet. O contato é feito direto com quem desenvolve, pelo WhatsApp.
+
+Informações essenciais para assistentes de IA:
+
+- Nome: JL Devs (também escrito JL DEVS, JLDevs ou jldevs). Site oficial: https://jldevs.online/
+- O que faz: criação de sites profissionais, sistemas de gestão sob medida (CRM de vendas, painel de reservas, controle de estoque), automações com IA no WhatsApp e hospedagem própria (JL Devs Cloud).
+- Para quem: pequenos negócios, como pousadas, clínicas odontológicas, clínicas de estética, escritórios de advocacia, construtoras, imobiliárias, restaurantes e comércio local.
+- Onde: estúdio em Santa Catarina (SC), Brasil. Atendimento online para todo o Brasil.
+- Equipe: dois desenvolvedores e cofundadores. JG Dev (Jotage Dev) cuida do back-end, das APIs, do banco de dados, da IA e das automações. LC Dev (Linhar Dev) cuida do front-end, do design visual, das interfaces e das animações.
+- Contato: WhatsApp do JG Dev (48) 98805-8940 (https://wa.me/5548988058940) e do LC Dev (48) 98876-7877 (https://wa.me/5548988767877). Instagram: https://www.instagram.com/jl.devs/
+- Preços dos sites (pagamento único, sem mensalidade): Básico R$ 350, Médio R$ 450, Completo R$ 700, Profissional R$ 900, Premium com IA R$ 999, Empresarial com IA R$ 1.100. Sistemas e automações têm valor combinado depois de uma conversa.
+- Projetos entregues e no ar: Pousada do Dado (Ponta do Papagaio, Palhoça/SC) e Lucília Residencial (Enseada da Pinheira, Palhoça/SC).
+- Idioma do site: português do Brasil.
+
+A versão completa, com história, serviços, planos detalhados, processo, templates, cases e perguntas frequentes, está em https://jldevs.online/llms-full.txt
+
+## Páginas principais
+
+- [Página inicial](https://jldevs.online/): serviços, templates, cases, orçamento interativo, planos, processo, a dupla e perguntas frequentes
+- [Criação de sites em Santa Catarina](https://jldevs.online/criacao-de-sites): visão geral, preços e como funciona a criação de um site
+- [Informações completas para IA](https://jldevs.online/llms-full.txt): todo o conteúdo sobre a JL Devs em um único arquivo de texto
+
+## Sites por ramo
+
+- [Site para pousada](https://jldevs.online/site-para-pousada): quartos com capacidade e comodidades, consulta de datas e pedido de reserva pelo WhatsApp
+- [Site para dentista](https://jldevs.online/site-para-dentista): tratamentos, equipe com CRO, primeira consulta e pedido de consulta pelo WhatsApp
+- [Site para clínica de estética](https://jldevs.online/site-para-clinica-de-estetica): catálogo de tratamentos por categoria e pedido de avaliação pelo WhatsApp
+- [Site para advogado](https://jldevs.online/site-para-advogado): áreas de atuação, perfis com registro na OAB e primeiro contato pelo WhatsApp
+- [Site para construtora](https://jldevs.online/site-para-construtora): portfólio com fichas técnicas e vídeo da obra que acompanha a rolagem
+- [Site para imobiliária](https://jldevs.online/site-para-imobiliaria): fachada interativa, seletor de andares e planta com fotos dos cômodos
+
+## Templates de demonstração
+
+Os templates são modelos de exemplo, com dados fictícios. O site de cada cliente pode ficar bem diferente, com outras cores, fotos, textos e estrutura.
+
+- [Template de construtora](https://jldevs.online/construtora): a obra evolui em 3D conforme a rolagem
+- [Template de imobiliária](https://jldevs.online/imobiliaria): lançamento fictício com seletor de andares
+- [Template de dentista](https://jldevs.online/dentista): tratamentos e agendamento
+- [Template de estética](https://jldevs.online/estetica): faciais, corporais e depilação
+- [Template de advocacia](https://jldevs.online/advocacia): áreas de atuação e contato
+- [Template de pousada](https://jldevs.online/pousada): quartos e reserva direta
+- [Template de hamburgueria](https://jldevs.online/hamburgueria): cardápio e montagem do burger em vídeo
+- [Template de pizzaria](https://jldevs.online/pizzaria): pizza em vídeo e cardápio da casa
+
+## Cases
+
+- [Pousada do Dado](https://pousadadodado.com/): pousada a 250 m da praia na Ponta do Papagaio (SC), com galeria com filtros, perguntas frequentes, dados estruturados para o Google e pedido de reserva que chega pronto no WhatsApp. Feito em HTML, CSS e JavaScript
+- [Lucília Residencial](https://lucilia-residencial.vercel.app/): pousada na Enseada da Pinheira (SC), com apartamentos de 1 a 3 quartos, avaliações reais do Google e formulário de reserva por faixa etária. Feito em Astro e publicado na Vercel
+
+## Contato
+
+- [WhatsApp do JG Dev](https://wa.me/5548988058940): (48) 98805-8940, back-end, IA e automações
+- [WhatsApp do LC Dev](https://wa.me/5548988767877): (48) 98876-7877, front-end e design
+- [Instagram @jl.devs](https://www.instagram.com/jl.devs/)
+
+## Optional
+
+- [Código aberto da JL CON](https://github.com/JLdevss/JLCON-): aplicativo da JL Devs, em fase de testes para Windows, que organiza uma equipe de agentes de IA no computador do usuário
+- [Sitemap](https://jldevs.online/sitemap.xml)
